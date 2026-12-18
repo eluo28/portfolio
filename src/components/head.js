@@ -21,7 +21,7 @@ export default function Head() {
         sizes="any"
       />
       <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=el1" />
-      <title>Chase by Edwin Luo</title>
+      <title>Edwin Luo</title>
       <meta name="description" content={bio} />
       <meta name="theme-color" content="#ffffff" />
       <meta property="og:title" content="Chase by Edwin Luo" />
