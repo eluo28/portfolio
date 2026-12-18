@@ -1,0 +1,360 @@
+body {
+  margin: 0;
+}
+
+.chase {
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+  background: #101216;
+  color: #202d42;
+}
+.chase canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.44;
+}
+@media (min-aspect-ratio: 21/10) {
+  .chase:not(.watching)::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scale(1.15);
+    filter: blur(5vmax) brightness(0.48) saturate(0.75);
+    content: "";
+    background: url(/chase/opening.webp) center / 100% 100%;
+  }
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100vw, 210dvh);
+  height: 100%;
+}
+.watching .frame {
+  width: min(100vw, 176.1194dvh);
+  height: min(100dvh, 56.77966vw);
+}
+.chase video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 80%;
+  outline: none;
+}
+.watching video {
+  object-fit: contain;
+}
+.frame button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+}
+.transport {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.8vw, 14px);
+  padding: 36px 2% clamp(4px, 2dvh, 24px);
+  background: linear-gradient(transparent, rgba(24, 15, 14, 0.64));
+  color: #fff4dc;
+  font: 500 12px/1 ui-monospace, monospace;
+  text-shadow: 0 1px 4px #231914;
+  transition: opacity 0.22s;
+  pointer-events: none;
+}
+.transport > * {
+  pointer-events: auto;
+}
+.idle .transport:not(:has(:focus-visible, .sound:hover, .level:active)) {
+  opacity: 0;
+}
+.idle .transport:not(:has(:focus-visible, .sound:hover, .level:active)) > * {
+  pointer-events: none;
+}
+.idle .screen {
+  cursor: none;
+}
+.frame .close-film {
+  position: absolute;
+  top: clamp(4px, 2dvh, 24px);
+  left: 2%;
+  color: #fff4dc;
+  background: rgb(32 24 19 / 40%);
+  transition: opacity 0.22s, background 0.15s;
+}
+.frame .close-film:hover {
+  background: rgb(32 24 19 / 65%);
+}
+.idle .close-film:not(:hover, :focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+.close-film,
+.transport button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+}
+.transport button:hover {
+  background: #fff2;
+}
+.close-film svg,
+.transport svg {
+  width: 21px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px #23191466);
+}
+.transport input {
+  appearance: none;
+  margin: 0 4px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  height: 44px;
+  background: linear-gradient(
+      to right,
+      #ffefcc var(--progress),
+      #fff6 var(--progress)
+    )
+    center / 100% 3px no-repeat;
+}
+.transport input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff0cc;
+  box-shadow: 0 1px 4px #28191555;
+}
+.transport input::-moz-range-thumb {
+  background: #fff0cc;
+  border: none;
+}
+.title-card {
+  position: absolute;
+  inset: 0;
+  padding-top: 43dvh;
+  isolation: isolate;
+  --title-width: min(46svh, 77vw);
+  width: 100%;
+  text-align: center;
+}
+/* Fade the shirt hatching under the ink without outlining the letters. */
+.title-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 50%;
+  top: 40dvh;
+  width: calc(var(--title-width) * 1.47);
+  height: min(30svh, 54vw);
+  transform: translateX(-50%) rotate(-6deg);
+  background: radial-gradient(
+    ellipse closest-side,
+    #ffe6c5 12%,
+    #ffe4bfd9 50%,
+    #ffe0b966 77%,
+    transparent
+  );
+}
+.title-card h1 {
+  margin: 0 auto;
+  width: var(--title-width);
+}
+.lettering,
+.title-card img {
+  display: block;
+  width: 100%;
+}
+.signature {
+  width: calc(var(--title-width) * 0.48);
+  margin: calc(var(--title-width) * -0.072) auto 0;
+  transform: rotate(-4deg);
+}
+.pen path:last-child {
+  stroke-linecap: round;
+}
+.lettering mask path:last-child {
+  stroke-width: 15;
+}
+/* The foreground chip is at (41.45%, 90.7%) in the 1888 × 1072 poster. */
+.chip {
+  --frame-width: max(100%, 176.12dvh);
+  --frame-height: clamp(100dvh, 56.78vw, 119.24dvh);
+  position: absolute;
+  left: calc(46% - var(--frame-width) * 0.0455);
+  top: calc(80% + var(--frame-height) * 0.107);
+  translate: -50% -50%;
+  rotate: 18deg;
+  width: max(56px, var(--frame-width) * 0.102);
+  height: max(44px, var(--frame-height) * 0.11);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+/* Anchor the tip to the rotated chip and keep the tail over the felt. */
+.chip-arrow {
+  position: absolute;
+  left: 62%;
+  bottom: 81%;
+  width: 83%;
+  aspect-ratio: 138 / 108;
+  transform-origin: bottom left;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pen path {
+    stroke-dasharray: 1;
+    animation: draw-ink linear both;
+  }
+  .chip-arrow mask path {
+    stroke-dasharray: 1;
+    animation: draw-ink 540ms ease-in-out 2780ms both;
+  }
+  .chip-arrow mask path + path {
+    animation-duration: 240ms;
+    animation-delay: 3290ms;
+  }
+}
+@keyframes draw-ink {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.chip img {
+  margin: auto;
+  width: 49%;
+  transition: transform 0.18s ease-out;
+}
+.chip:hover img,
+.chip:focus-visible img {
+  transform: scale(1.09);
+}
+.chip:active img {
+  transform: scale(0.94);
+}
+
+.film-error {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  background: #101216;
+  color: white;
+  padding: 0.6em 0;
+  margin: 0;
+  font: 16px sans-serif;
+}
+.film-error a {
+  color: inherit;
+}
+/* Skip video sampling when less than one percent of the screen is exposed. */
+@media (min-aspect-ratio: 175/100) and (max-aspect-ratio: 177/100),
+  (prefers-reduced-motion: reduce) {
+  .chase canvas {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame .close-film,
+  .transport,
+  .chip img {
+    transition: none;
+  }
+}
+
+.chase :is(button, input) {
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.chase :is(button, input):focus-visible {
+  outline: 2px solid #ffefcc;
+  outline-offset: 1px;
+}
+.sound {
+  position: relative;
+}
+.level {
+  position: absolute;
+  bottom: 100%;
+  width: 44px;
+  height: 120px;
+  background: rgb(32 24 19 / 64%);
+  backdrop-filter: blur(14px);
+  border-radius: 24px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.14s, visibility 0s 0.14s;
+}
+.sound:hover .level,
+.sound:has(:focus-visible) .level,
+.level:active {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.level input {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 92px;
+  margin: 0;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  touch-action: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .level {
+    transition: none;
+  }
+}
+.film-wait {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: #fff4dc;
+  background: rgb(32 24 19 / 65%);
+  padding: 8px 16px;
+  font: 500 14px system-ui, sans-serif;
+  border-radius: 20px;
+  pointer-events: none;
+}
+.film-error button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  border: none;
+  cursor: pointer;
+}

@@ -1,20 +1,24 @@
 import React from "react"
 import { Helmet } from "react-helmet"
 
-const Head = () => {
+const bio = "Four friends, one runaway poker chip. Chase by Edwin Luo."
+
+export default function Head() {
   return (
-    <Helmet>
+    <Helmet htmlAttributes={{ lang: "en" }}>
       <meta charSet="utf-8" />
-      <title>Edwin Luo</title>
-      <link rel="preconnect" href="https://fonts.gstatic.com" />
-
-      <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:ital,wght@1,300;1,500&family=Lato:wght@100;300;400;700&display=swap"
-        rel="stylesheet"
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <link rel="preload" as="image" href="/chase/opening.webp" />
+      <title>Chase by Edwin Luo</title>
+      <meta name="description" content={bio} />
+      <meta name="theme-color" content="#ffffff" />
+      <meta property="og:title" content="Chase by Edwin Luo" />
+      <meta property="og:description" content={bio} />
+      <meta property="og:type" content="website" />
+      <meta
+        property="og:image"
+        content="https://edwinluo.com/chase/opening.jpg"
       />
-
     </Helmet>
   )
 }
-
-export default Head
