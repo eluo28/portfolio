@@ -9,16 +9,18 @@ export default function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <link rel="preload" as="image" href="/chase/opening.webp" />
-      <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
-      <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+      <link
+        rel="icon"
+        href="/favicon.ico?v=el1"
+        sizes="16x16 32x32 48x48 64x64"
+      />
       <link
         rel="icon"
         type="image/svg+xml"
-        href="/favicon-dark.svg"
+        href="/favicon.svg?v=el1"
         sizes="any"
-        media="(prefers-color-scheme: dark)"
       />
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=el1" />
       <title>Chase by Edwin Luo</title>
       <meta name="description" content={bio} />
       <meta name="theme-color" content="#ffffff" />

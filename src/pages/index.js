@@ -50,6 +50,8 @@ export default function IndexPage() {
   const revealOnly = useRef(false)
   const [ended, setEnded] = useState(false)
   const [paused, setPaused] = useState(true)
+  const volumeTimer = useRef()
+  const [showVolume, setShowVolume] = useState(false)
   const [volume, setVolume] = useState(1)
   const [muted, setMuted] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -61,6 +63,7 @@ export default function IndexPage() {
     const sync = () => setExpanded(document.fullscreenElement === stage.current)
     document.addEventListener("fullscreenchange", sync)
     return () => {
+      clearTimeout(volumeTimer.current)
       clearTimeout(waitTimer.current)
       clearTimeout(timer.current)
       document.removeEventListener("fullscreenchange", sync)
@@ -149,7 +152,8 @@ export default function IndexPage() {
   }
 
   function keys(event) {
-    if (!watching) return
+    if (event.key === "Tab") stage.current.classList.remove("volume-key")
+    if (!watching || event.altKey || event.metaKey || event.ctrlKey) return
     reveal()
     const video = film.current
     switch (event.key) {
@@ -169,6 +173,20 @@ export default function IndexPage() {
       case "f":
         fullscreen()
         break
+      case "ArrowUp":
+      case "ArrowDown": {
+        stage.current.classList.add("volume-key")
+        const current = video.muted ? 0 : Math.round(video.volume * 100)
+        const next = current + (event.key === "ArrowUp" ? 5 : -5)
+        if (!video.muted || next > 0) {
+          video.volume = Math.max(0, Math.min(100, next)) / 100
+          video.muted = false
+        }
+        setShowVolume(true)
+        clearTimeout(volumeTimer.current)
+        volumeTimer.current = setTimeout(() => setShowVolume(false), 1100)
+        break
+      }
       case "ArrowLeft":
       case "ArrowRight":
         if (event.target.tagName === "INPUT") return
@@ -228,6 +246,8 @@ export default function IndexPage() {
 
   function reset() {
     attempt.current++
+    clearTimeout(volumeTimer.current)
+    setShowVolume(false)
     active.current = false
     wantsPlayback.current = false
     stopWaiting()
@@ -302,6 +322,7 @@ export default function IndexPage() {
         className={watching ? "chase watching" : "chase"}
         aria-label="Chase by Edwin Luo"
         onKeyDown={keys}
+        onPointerDown={() => stage.current.classList.remove("volume-key")}
       >
         {watching && (
           <canvas ref={glow} width="12" height="7" aria-hidden="true" />
@@ -409,7 +430,7 @@ export default function IndexPage() {
                   }}
                 />
                 <span>{clock(duration)}</span>
-                <div className="sound">
+                <div className={showVolume ? "sound adjusting" : "sound"}>
                   <Control
                     label={muted || !volume ? "Unmute" : "Mute"}
                     action={toggleMute}

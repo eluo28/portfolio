@@ -9,12 +9,7 @@ const { Helmet } = require("react-helmet")
 const out = path.join(__dirname, "dist")
 fs.rmSync(out, { recursive: true, force: true })
 fs.mkdirSync(path.join(out, "chase"), { recursive: true })
-for (const icon of [
-  "favicon.ico",
-  "favicon.svg",
-  "favicon-dark.svg",
-  "apple-touch-icon.png",
-]) {
+for (const icon of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) {
   fs.copyFileSync(path.join(__dirname, "../static", icon), path.join(out, icon))
 }
 for (const name of [
