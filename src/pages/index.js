@@ -36,6 +36,7 @@ export default function IndexPage() {
   const chip = useRef(null)
   const restoringFocus = useRef(false)
   const active = useRef(false)
+  const hasPlayed = useRef(false)
   const wantsPlayback = useRef(false)
   const waitTimer = useRef()
   const [waiting, setWaiting] = useState(false)
@@ -65,6 +66,26 @@ export default function IndexPage() {
       document.removeEventListener("fullscreenchange", sync)
     }
   }, [])
+
+  // Give the poster first priority, then warm the opening on the first title
+  // screen. Closing the player should still release its media buffer.
+  useEffect(() => {
+    if (watching || failed || hasPlayed.current) return
+    function warmOpening() {
+      if (document.hidden) return
+      document.removeEventListener("visibilitychange", warmOpening)
+      prepare()
+    }
+    const intro = setTimeout(() => {
+      if (document.hidden)
+        document.addEventListener("visibilitychange", warmOpening)
+      else warmOpening()
+    }, 200)
+    return () => {
+      clearTimeout(intro)
+      document.removeEventListener("visibilitychange", warmOpening)
+    }
+  }, [watching, failed])
 
   function reveal() {
     if (controlsHidden.current) {
@@ -225,6 +246,7 @@ export default function IndexPage() {
 
   function play() {
     const video = film.current
+    hasPlayed.current = true
     active.current = true
     wantsPlayback.current = true
     if (
