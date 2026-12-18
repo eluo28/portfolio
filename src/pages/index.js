@@ -3,6 +3,8 @@ import "../styles/chase.css"
 import ChaseLettering from "../components/chase-lettering"
 import Head from "../components/head"
 
+const audioKey = "chase.audio.v1"
+
 const icons = {
   Replay: "M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10",
   Play: "M6 4L20 12 6 20Z",
@@ -48,6 +50,8 @@ export default function IndexPage() {
   const timer = useRef()
   const controlsHidden = useRef(false)
   const revealOnly = useRef(false)
+  const clickTimer = useRef(null)
+  const mouseClick = useRef(false)
   const [ended, setEnded] = useState(false)
   const [paused, setPaused] = useState(true)
   const volumeTimer = useRef()
@@ -60,9 +64,41 @@ export default function IndexPage() {
   const [duration, setDuration] = useState(45)
 
   useEffect(() => {
+    const video = film.current
+    try {
+      const saved = JSON.parse(localStorage.getItem(audioKey))
+      if (
+        Number.isFinite(saved?.volume) &&
+        saved.volume >= 0 &&
+        saved.volume <= 1 &&
+        typeof saved.muted === "boolean"
+      ) {
+        video.muted = saved.muted
+        video.volume = saved.volume
+        setMuted(video.muted)
+        setVolume(video.volume)
+      }
+    } catch {
+      // Playback still works when site storage is disabled.
+    }
+  }, [])
+
+  function audioChanged(event) {
+    const { volume, muted } = event.currentTarget
+    setMuted(muted)
+    setVolume(volume)
+    try {
+      localStorage.setItem(audioKey, JSON.stringify({ volume, muted }))
+    } catch {
+      // Keep this session's volume if the browser blocks writes.
+    }
+  }
+
+  useEffect(() => {
     const sync = () => setExpanded(document.fullscreenElement === stage.current)
     document.addEventListener("fullscreenchange", sync)
     return () => {
+      clearTimeout(clickTimer.current)
       clearTimeout(volumeTimer.current)
       clearTimeout(waitTimer.current)
       clearTimeout(timer.current)
@@ -135,7 +171,32 @@ export default function IndexPage() {
     else film.current.webkitEnterFullscreen?.()
   }
 
+  function cancelClick() {
+    clearTimeout(clickTimer.current)
+    clickTimer.current = null
+  }
+
+  function screenClick(event) {
+    if (!event.detail || !mouseClick.current) {
+      if (event.detail && revealOnly.current) reveal()
+      else toggle()
+      revealOnly.current = false
+      return
+    }
+    // Defer only mouse clicks on the picture. Buttons, touch and keys stay immediate.
+    if (clickTimer.current !== null) {
+      cancelClick()
+      fullscreen()
+      return
+    }
+    clickTimer.current = setTimeout(() => {
+      clickTimer.current = null
+      toggle()
+    }, 230)
+  }
+
   function toggle() {
+    cancelClick()
     if (film.current.paused) play()
     else {
       wantsPlayback.current = false
@@ -187,6 +248,13 @@ export default function IndexPage() {
         volumeTimer.current = setTimeout(() => setShowVolume(false), 1100)
         break
       }
+      case "j":
+      case "l":
+        video.currentTime = Math.max(
+          0,
+          Math.min(duration, video.currentTime + (event.key === "l" ? 10 : -10))
+        )
+        break
       case "ArrowLeft":
       case "ArrowRight":
         if (event.target.tagName === "INPUT") return
@@ -245,6 +313,7 @@ export default function IndexPage() {
   }
 
   function reset() {
+    cancelClick()
     attempt.current++
     clearTimeout(volumeTimer.current)
     setShowVolume(false)
@@ -346,10 +415,7 @@ export default function IndexPage() {
               setPaused(true)
               setTime(e.target.currentTime)
             }}
-            onVolumeChange={e => {
-              setMuted(e.target.muted)
-              setVolume(e.target.volume)
-            }}
+            onVolumeChange={audioChanged}
             onLoadedMetadata={e => setDuration(e.target.duration)}
             onTimeUpdate={update}
             onLoadedData={update}
@@ -363,6 +429,7 @@ export default function IndexPage() {
               stopWaiting()
               controlsHidden.current = true
               setTime(film.current.currentTime)
+              cancelClick()
               wantsPlayback.current = false
               setEnded(true)
               setPaused(true)
@@ -389,15 +456,12 @@ export default function IndexPage() {
                   ended ? "Replay film" : paused ? "Resume film" : "Pause film"
                 }
                 onPointerDown={e => {
+                  mouseClick.current = e.pointerType === "mouse"
                   // Focus can reveal the controls before the click arrives.
                   revealOnly.current =
                     e.pointerType === "touch" && idle && (!paused || ended)
                 }}
-                onClick={e => {
-                  if (e.detail && revealOnly.current) reveal()
-                  else toggle()
-                  revealOnly.current = false
-                }}
+                onClick={screenClick}
               />
               <button
                 className="close-film"
